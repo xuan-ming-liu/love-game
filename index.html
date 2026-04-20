@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>你喜欢我吗？</title>
+  <style>
+    :root {
+      --bg1: #ffd6e7;
+      --bg2: #f9c8ff;
+      --pink: #ff6fa9;
+      --pink-dark: #ff4f95;
+      --purple: #9b6dff;
+      --text: #5b3758;
+      --white: rgba(255, 255, 255, 0.9);
+      --shadow: 0 12px 35px rgba(255, 105, 180, 0.18);
+      --warning: #ffb347;
+      --danger: #8b0000;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      color: var(--text);
+      transition: background 0.6s ease, filter 0.4s ease;
+      position: relative;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      animation: fadeIn 0.9s ease;
+      z-index: 2;
+    }
+
+    .card {
+      width: min(92vw, 700px);
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 34px 28px 30px;
+      text-align: center;
+      position: relative;
+      transition: transform 0.35s ease, opacity 0.35s ease, background 0.35s ease;
+    }
+
+    .title {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 800;
+      color: #ff4f95;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+      animation: floaty 3s ease-in-out infinite;
+    }
+
+    .subtitle {
+      font-size: 16px;
+      color: #8f6286;
+      margin-bottom: 26px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(120px, 1fr));
+      gap: 16px;
+      margin-top: 8px;
+      transition: all 0.3s ease;
+      position: relative;
+      min-height: 160px;
+    }
+
+    .btn {
+      border: none;
+      outline: none;
+      padding: 16px 14px;
+      border-radius: 18px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      color: white;
+      background: linear-gradient(135deg, #ff8cc1, #ff5ca8);
+      box-shadow: 0 10px 24px rgba(255, 92, 168, 0.25);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease, opacity 0.25s ease;
+      user-select: none;
+      position: relative;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 14px 28px rgba(255, 92, 168, 0.34);
+      filter: brightness(1.05);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn.good {
+      background: linear-gradient(135deg, #ff71b8, #b06cff);
+    }
+
+    .btn.disabled {
+      pointer-events: none;
+      opacity: 0.3;
+    }
+
+    .hint {
+      min-height: 34px;
+      margin-top: 24px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #b14e88;
+      transition: all 0.3s ease;
+    }
+
+    .center-message {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 60;
+    text-align: center;
+    padding: 20px;
+    pointer-events: none;
+    }
+
+    .center-message.show {
+    display: flex;
+    animation: fadeInScale 0.55s ease forwards;
+    }
+
+    .message-panel {
+    max-width: min(88vw, 520px);
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(10px);
+    border-radius: 24px;
+    padding: 28px 24px;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.26);
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    pointer-events: auto;
+    position: relative;
+    z-index: 65;
+    }
+
+    .main-msg {
+    font-size: clamp(24px, 5vw, 48px);
+    font-weight: 900;
+    color: #ff4f95;
+    text-shadow: none;
+    margin-bottom: 14px;
+    line-height: 1.25;
+    }
+
+    .sub-msg {
+    font-size: clamp(15px, 2.5vw, 22px);
+    color: #7a5672;
+    font-weight: 700;
+    margin-bottom: 16px;
+    }
+
+    .retry-wrap {
+    display: none;
+    margin-top: 10px;
+    pointer-events: auto;
+    }
+
+    .retry-wrap.show {
+    display: block;
+    animation: fadeInScale 0.45s ease;
+    }
+
+    .retry-btn {
+    border: none;
+    padding: 14px 28px;
+    font-size: 16px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ff8cc1, #ff5ca8);
+    color: #fff;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(255, 92, 168, 0.28);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .retry-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 14px 34px rgba(255, 92, 168, 0.36);
+    }
+
+
+
+    .overlay-dim {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+      z-index: 8;
+    }
+
+    .overlay-dim.show {
+    opacity: 1;
+    background: rgba(0, 0, 0, 0.48);
+    }
+
+    .heart-layer {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 15;
+    }
+
+    .popup-layer {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 40;
+    }
+
+    .heart {
+      position: absolute;
+      bottom: -30px;
+      font-size: 24px;
+      animation: heartRise linear forwards;
+      opacity: 0.9;
+      filter: drop-shadow(0 4px 8px rgba(255, 0, 100, 0.15));
+    }
+
+    .fall-heart {
+      position: absolute;
+      top: -40px;
+      font-size: 24px;
+      animation: heartFall linear forwards;
+      opacity: 0.95;
+      filter: drop-shadow(0 4px 8px rgba(255, 0, 100, 0.18));
+      z-index: 18;
+    }
+
+    .custom-popup {
+      position: absolute;
+      min-width: 210px;
+      max-width: 280px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid rgba(255, 80, 110, 0.28);
+      color: #b12652;
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15);
+      font-weight: 800;
+      line-height: 1.5;
+      animation: popupIn 0.35s ease forwards;
+    }
+
+    .custom-popup .popup-title {
+      font-size: 17px;
+      margin-bottom: 6px;
+    }
+
+    .custom-popup .popup-content {
+      font-size: 14px;
+      font-weight: 700;
+      color: #7f3750;
+    }
+
+    .success-glow {
+      animation: successPulse 1.8s ease-in-out infinite;
+    }
+
+    .jiggle {
+      animation: tinyJiggle 0.35s ease-in-out infinite;
+    }
+
+    .shake {
+      animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) 2;
+    }
+
+    .hide {
+      opacity: 0;
+      transform: scale(0.9);
+      pointer-events: none;
+    }
+
+    canvas#fireworks {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: none;
+    }
+
+    .sparkles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.85);
+      animation: twinkle 1.5s ease-in-out infinite;
+    }
+
+    .footer-love {
+      margin-top: 20px;
+      font-size: 14px;
+      color: #ab7090;
+    }
+
+    .success-bg {
+      background: linear-gradient(135deg, #ffafd0 0%, #f2b7ff 48%, #c8b6ff 100%);
+    }
+
+    .warning-bg {
+      background: linear-gradient(135deg, #ffd39f, #ffb347);
+    }
+
+    .danger-bg {
+      background: linear-gradient(135deg, #5a0000, #9d1010);
+    }
+
+    .darkened {
+      filter: brightness(0.82);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes fadeInScale {
+      from { opacity: 0; transform: scale(0.82); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes shake {
+      10%, 90% { transform: translate3d(-1px, 0, 0); }
+      20%, 80% { transform: translate3d(2px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-5px, 0, 0); }
+      40%, 60% { transform: translate3d(5px, 0, 0); }
+    }
+
+    @keyframes tinyJiggle {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-2px) rotate(-1deg); }
+      50% { transform: translateX(2px) rotate(1deg); }
+      75% { transform: translateX(-1px) rotate(-1deg); }
+    }
+
+    @keyframes popupIn {
+      from { opacity: 0; transform: scale(0.7) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes heartRise {
+      0% {
+        transform: translateY(0) scale(0.7) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-110vh) translateX(var(--drift, 0px)) scale(1.4) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes heartFall {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.8) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(110vh) translateX(var(--fall-drift, 0px)) scale(1.2) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { transform: scale(0.5); opacity: 0.2; }
+      50% { transform: scale(1.3); opacity: 1; }
+    }
+
+    @keyframes successPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    @media (max-width: 640px) {
+      .card {
+        padding: 28px 18px 24px;
+      }
+
+      .buttons {
+        grid-template-columns: 1fr;
+      }
+
+      .btn {
+        padding: 15px 10px;
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fireworks"></canvas>
+  <div class="overlay-dim" id="overlay"></div>
+  <div class="heart-layer" id="heartLayer"></div>
+  <div class="popup-layer" id="popupLayer"></div>
+
+  <div class="center-message" id="centerMessage">
+    <div class="message-panel">
+      <div class="main-msg" id="mainMsg"></div>
+      <div class="sub-msg" id="subMsg"></div>
+      <div class="retry-wrap" id="retryWrap">
+        <button class="retry-btn" id="retryBtn">重新选择</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app" id="app">
+    <div class="card" id="card">
+      <div class="sparkles" id="sparkles"></div>
+      <h1 class="title">你喜欢我吗？</h1>
+      <p class="subtitle">认真选哦，这可是很重要的问题 💗</p>
+
+      <div class="buttons" id="buttons">
+        <button class="btn" data-type="hate">额，完全不喜欢....</button>
+        <button class="btn" data-type="little-hate">一般般，说不上不喜欢</button>
+        <button class="btn" data-type="okay">还可以</button>
+        <button class="btn good" data-type="love">最喜欢你啦</button>
+      </div>
+
+      <div class="hint" id="hint">请选择你最真实的答案～</div>
+      <div class="footer-love">可爱答题系统 · 心动限定版</div>
+    </div>
+  </div>
+
+  <script>
+    const body = document.body;
+    const app = document.getElementById("app");
+    const card = document.getElementById("card");
+    const buttonsWrap = document.getElementById("buttons");
+    const buttons = Array.from(document.querySelectorAll(".btn"));
+    const hint = document.getElementById("hint");
+    const overlay = document.getElementById("overlay");
+    const heartLayer = document.getElementById("heartLayer");
+    const popupLayer = document.getElementById("popupLayer");
+    const centerMessage = document.getElementById("centerMessage");
+    const mainMsg = document.getElementById("mainMsg");
+    const subMsg = document.getElementById("subMsg");
+    const retryWrap = document.getElementById("retryWrap");
+    const retryBtn = document.getElementById("retryBtn");
+    const sparkles = document.getElementById("sparkles");
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+
+    let state = "idle";
+    let intervals = [];
+    let timeouts = [];
+    let fireworkAnimationId = null;
+    let fireworksRunning = false;
+    let particles = [];
+    let rockets = [];
+
+    function random(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function randomInt(min, max) {
+      return Math.floor(random(min, max + 1));
+    }
+
+    function clearTimers() {
+      intervals.forEach(clearInterval);
+      timeouts.forEach(clearTimeout);
+      intervals = [];
+      timeouts = [];
+    }
+
+    function addTimeout(fn, delay) {
+      const t = setTimeout(fn, delay);
+      timeouts.push(t);
+      return t;
+    }
+
+    function addInterval(fn, delay) {
+      const i = setInterval(fn, delay);
+      intervals.push(i);
+      return i;
+    }
+
+    function disableButtons(disabled = true) {
+      buttons.forEach(btn => {
+        btn.disabled = disabled;
+        btn.classList.toggle("disabled", disabled);
+      });
+    }
+
+    function showCenter(msg, sub = "", showRetry = false) {
+      mainMsg.innerHTML = msg;
+      subMsg.innerHTML = sub;
+      centerMessage.classList.add("show");
+      retryWrap.classList.toggle("show", showRetry);
+    }
+
+    function hideCenter() {
+      centerMessage.classList.remove("show");
+      retryWrap.classList.remove("show");
+      mainMsg.innerHTML = "";
+      subMsg.innerHTML = "";
+    }
+
+    function makeSparkles() {
+      sparkles.innerHTML = "";
+      for (let i = 0; i < 18; i++) {
+        const s = document.createElement("span");
+        s.className = "sparkle";
+        s.style.left = `${random(2, 96)}%`;
+        s.style.top = `${random(4, 92)}%`;
+        s.style.animationDelay = `${random(0, 1.8)}s`;
+        s.style.animationDuration = `${random(1.2, 2.3)}s`;
+        sparkles.appendChild(s);
+      }
+    }
+
+    function createPopup(title, content, x = null, y = null) {
+    const popup = document.createElement("div");
+    popup.className = "custom-popup";
+    popup.innerHTML = `
+        <div class="popup-title">${title}</div>
+        <div class="popup-content">${content}</div>
+    `;
+    popup.style.left = `${x ?? random(6, 68)}vw`;
+    popup.style.top = `${y ?? random(8, 68)}vh`;
+    popupLayer.appendChild(popup);
+
+    addTimeout(() => {
+        popup.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+        popup.style.opacity = "0";
+        popup.style.transform = "scale(0.9)";
+        addTimeout(() => popup.remove(), 320);
+    }, 1400);
+
+    return popup;
+    }
+
+    function createAlertSequence(messages) {
+    messages.forEach((msg, i) => {
+        addTimeout(() => {
+        createPopup("提示", msg);
+        }, i * 220);
+    });
+    }
+
+    function startBackgroundPopupStorm(messages, interval = 700) {
+      const safeZones = [
+        { x1: 0, y1: 0, x2: 28, y2: 100 },    // 左侧
+        { x1: 72, y1: 0, x2: 100, y2: 100 },  // 右侧
+        { x1: 28, y1: 0, x2: 72, y2: 22 },    // 上侧
+        { x1: 28, y1: 78, x2: 72, y2: 100 }   // 下侧
+      ];
+
+      const spawnOne = () => {
+        const zone = safeZones[randomInt(0, safeZones.length - 1)];
+        const x = random(zone.x1, zone.x2);
+        const y = random(zone.y1, zone.y2);
+        const msg = messages[randomInt(0, messages.length - 1)];
+        createPopup("提示", msg, x, y);
+      };
+
+      for (let i = 0; i < 4; i++) {
+        addTimeout(spawnOne, i * 160);
+      }
+
+      addInterval(spawnOne, interval);
+    }
+
+    function moveButtonsChaos(strength = "high") {
+      const rect = buttonsWrap.getBoundingClientRect();
+      const maxX = Math.max(40, window.innerWidth - rect.width - 40);
+      const maxY = Math.max(40, window.innerHeight - rect.height - 40);
+
+      buttonsWrap.style.position = "fixed";
+      buttonsWrap.style.left = `${Math.min(rect.left, maxX)}px`;
+      buttonsWrap.style.top = `${Math.min(rect.top, maxY)}px`;
+      buttonsWrap.style.width = `${rect.width}px`;
+      buttonsWrap.style.zIndex = "30";
+
+      buttons.forEach(btn => {
+        btn.style.position = "absolute";
+      });
+
+      const positions = [
+        { x: 0, y: 0 },
+        { x: rect.width / 2 + 10, y: 0 },
+        { x: 0, y: 78 },
+        { x: rect.width / 2 + 10, y: 78 }
+      ];
+
+      buttons.forEach((btn, i) => {
+        btn.style.left = `${positions[i].x}px`;
+        btn.style.top = `${positions[i].y}px`;
+      });
+
+      const range = strength === "high" ? 160 : 45;
+      const duration = strength === "high" ? 260 : 600;
+
+      const run = () => {
+        buttons.forEach(btn => {
+          const nx = Math.max(0, Math.min(rect.width - btn.offsetWidth, random(-15, range)));
+          const ny = Math.max(0, Math.min(120, random(-10, 95)));
+          btn.style.transition = `left ${duration}ms ease, top ${duration}ms ease, transform 200ms ease`;
+          btn.style.left = `${nx}px`;
+          btn.style.top = `${ny}px`;
+          if (strength !== "high") btn.classList.add("jiggle");
+        });
+
+        if (strength === "high") {
+          const wrapLeft = Math.min(maxX, Math.max(10, random(10, maxX)));
+          const wrapTop = Math.min(maxY, Math.max(10, random(10, maxY)));
+          buttonsWrap.style.transition = "left 260ms ease, top 260ms ease";
+          buttonsWrap.style.left = `${wrapLeft}px`;
+          buttonsWrap.style.top = `${wrapTop}px`;
+        }
+      };
+
+      run();
+      addInterval(run, strength === "high" ? 320 : 900);
+    }
+
+    function restoreButtonsLayout() {
+      buttonsWrap.style.position = "";
+      buttonsWrap.style.left = "";
+      buttonsWrap.style.top = "";
+      buttonsWrap.style.width = "";
+      buttonsWrap.style.zIndex = "";
+      buttons.forEach(btn => {
+        btn.style.position = "";
+        btn.style.left = "";
+        btn.style.top = "";
+        btn.style.transition = "";
+        btn.classList.remove("jiggle");
+      });
+    }
+
+    function launchHearts(count = 24, mode = "fall") {
+      for (let i = 0; i < count; i++) {
+        addTimeout(() => {
+          const heart = document.createElement("div");
+          heart.className = mode === "fall" ? "fall-heart" : "heart";
+          heart.textContent = Math.random() > 0.2 ? "💖" : "💗";
+          heart.style.left = `${random(2, 97)}vw`;
+          heart.style.fontSize = `${random(18, 34)}px`;
+          heart.style.animationDuration = `${random(3.8, 7.2)}s`;
+          if (mode === "fall") {
+            heart.style.setProperty("--fall-drift", `${random(-80, 80)}px`);
+          } else {
+            heart.style.setProperty("--drift", `${random(-70, 70)}px`);
+          }
+          heartLayer.appendChild(heart);
+          addTimeout(() => heart.remove(), 7600);
+        }, i * 120);
+      }
+    }
+
+    function applyErrorEnding() {
+    addTimeout(() => {
+        showCenter(
+        "再给你一次机会，请重新选择。",
+        "这次要认真一点哦 💭",
+        true
+        );
+    }, 1200);
+    }
+
+    function handleStrongError() {
+      state = "error";
+      disableButtons(true);
+      hint.innerHTML = "系统错误！！这个选项不存在！";
+      body.classList.remove("success-bg", "warning-bg", "darkened");
+      body.classList.add("danger-bg");
+      overlay.classList.add("show");
+      app.classList.add("shake");
+      card.classList.add("shake");
+
+      createAlertSequence([
+        "系统错误！！",
+        "这个选项不存在！",
+        "你是不是点错了？？？",
+        "请重新审视你的内心！"
+      ]);
+
+      startBackgroundPopupStorm([
+        "系统错误！！",
+        "这个选项不存在！",
+        "你是不是点错了？？？",
+        "请重新审视你的内心！",
+        "重新选择才是正确道路！"
+      ], 520);
+
+      createPopup("系统错误！！", "这个选项不存在！");
+      createPopup("警告", "你是不是点错了？？？");
+      createPopup("拦截提示", "检测到异常选择，请重新判断。");
+
+      moveButtonsChaos("high");
+      applyErrorEnding();
+    }
+
+    function handleMediumError() {
+      state = "error";
+      disableButtons(true);
+      hint.innerHTML = "不太对哦，再想想？这个答案有点可疑。";
+      body.classList.remove("success-bg", "danger-bg", "darkened");
+      body.classList.add("warning-bg");
+      overlay.classList.add("show");
+
+      createAlertSequence([
+        "不太对哦，再想想？",
+        "这个答案有点可疑"
+      ]);
+
+      startBackgroundPopupStorm([
+        "不太对哦，再想想？",
+        "这个答案有点可疑",
+        "是不是手滑了？",
+        "这个回答不够坚定哦",
+        "再重新考虑一下吧"
+      ], 850);
+
+      createPopup("温馨提示", "不太对哦，再想想？", 16, 14);
+      createPopup("再次确认", "这个答案有点可疑", 56, 48);
+
+      moveButtonsChaos("medium");
+      card.classList.add("shake");
+      applyErrorEnding();
+    }
+
+    function handleLightError() {
+      state = "error";
+      disableButtons(true);
+      hint.innerHTML = "差一点点～再认真想一下吧。";
+      body.classList.add("darkened");
+      overlay.classList.add("show");
+
+      createAlertSequence([
+        "差一点点～",
+        "再认真想一下吧"
+      ]);
+
+      createPopup("提示", "差一点点～", 35, 30);
+      createPopup("提示", "这个答案离正确答案只差一点点", 32, 42);
+
+      card.style.transition = "transform 0.4s ease, opacity 0.4s ease";
+      card.style.transform = "scale(0.96)";
+      
+      addTimeout(() => {
+        hint.innerHTML = "还差最后一点点诚意哦～";
+        showCenter(
+          "这个回答太保守啦～",
+          "喜欢这种事，怎么能只说'还可以'呢？",
+          false
+        );
+      }, 700);
+
+      addTimeout(() => {
+        hideCenter();
+        createPopup("再次提醒", "请给出更明确一点的答案哦", 58, 20);
+        createPopup("温柔提醒", "你可以再选一次更认真一点的", 14, 68);
+      }, 1900);
+
+      addTimeout(() => {
+        card.style.transform = "scale(1)";
+        showCenter(
+          "再给你一次机会，请重新选择。",
+          "这次要更认真一点哦 💭",
+          true
+        );
+      }, 2800);
+    }
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function spawnRocket() {
+      rockets.push({
+        x: random(canvas.width * 0.15, canvas.width * 0.85),
+        y: canvas.height + 10,
+        targetY: random(canvas.height * 0.18, canvas.height * 0.45),
+        speed: random(5, 8),
+        colorHue: randomInt(0, 360)
+      });
+    }
+
+    function explode(x, y, hue) {
+      const count = randomInt(38, 58);
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count;
+        const speed = random(1.5, 5.5);
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed * random(0.7, 1.2),
+          vy: Math.sin(angle) * speed * random(0.7, 1.2),
+          alpha: 1,
+          decay: random(0.011, 0.022),
+          size: random(1.6, 3.6),
+          hue: hue + random(-30, 30)
+        });
+      }
+    }
+
+    function drawFireworks() {
+      ctx.fillStyle = "rgba(10, 0, 25, 0.18)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      rockets.forEach((r, index) => {
+        r.y -= r.speed;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = `hsl(${r.colorHue}, 100%, 72%)`;
+        ctx.fill();
+
+        if (r.y <= r.targetY) {
+          explode(r.x, r.y, r.colorHue);
+          rockets.splice(index, 1);
+        }
+      });
+
+      particles.forEach((p, index) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.03;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          particles.splice(index, 1);
+          return;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = `hsl(${p.hue}, 100%, 70%)`;
+        ctx.fill();
+        ctx.restore();
+      });
+
+      if (fireworksRunning) {
+        fireworkAnimationId = requestAnimationFrame(drawFireworks);
+      }
+    }
+
+    function startFireworks() {
+      resizeCanvas();
+      canvas.style.display = "block";
+      fireworksRunning = true;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawFireworks();
+
+      spawnRocket();
+      addInterval(() => {
+        const n = randomInt(1, 3);
+        for (let i = 0; i < n; i++) spawnRocket();
+      }, 480);
+    }
+
+    function stopFireworks() {
+      fireworksRunning = false;
+      if (fireworkAnimationId) cancelAnimationFrame(fireworkAnimationId);
+      fireworkAnimationId = null;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.style.display = "none";
+      particles = [];
+      rockets = [];
+    }
+
+    function handleSuccess() {
+      state = "success";
+      disableButtons(true);
+      body.classList.remove("danger-bg", "warning-bg", "darkened");
+      body.classList.add("success-bg");
+      card.classList.add("success-glow");
+      buttonsWrap.classList.add("hide");
+      hint.innerHTML = "答案正确，奖励甜甜的心动特效已发放 💞";
+
+      showCenter(
+        "我就知道你最喜欢我 💖",
+        "这就是我期待已久的答案～"
+      );
+
+      launchHearts(34, "fall");
+      launchHearts(16, "rise");
+      startFireworks();
+    }
+
+    function resetPage() {
+      state = "idle";
+      clearTimers();
+      stopFireworks();
+
+      body.className = "";
+      app.classList.remove("shake");
+      card.className = "card";
+      buttonsWrap.className = "buttons";
+      hint.innerHTML = "请选择你最真实的答案～";
+
+      overlay.classList.remove("show");
+      hideCenter();
+      disableButtons(false);
+
+      heartLayer.innerHTML = "";
+      popupLayer.innerHTML = "";
+      restoreButtonsLayout();
+      makeSparkles();
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (state !== "idle") return;
+        const type = btn.dataset.type;
+
+        if (type === "love") {
+          handleSuccess();
+        } else if (type === "hate") {
+          handleStrongError();
+        } else if (type === "little-hate") {
+          handleMediumError();
+        } else if (type === "okay") {
+          handleLightError();
+        }
+      });
+    });
+
+    retryBtn.addEventListener("click", resetPage);
+
+    window.addEventListener("resize", resizeCanvas);
+
+    makeSparkles();
+  </script>
+</body>
+</html>
